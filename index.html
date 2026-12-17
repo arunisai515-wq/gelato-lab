@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gelato Lab</title>
+  <title>Gelato Lab — Small-Batch Artisan Gelato</title>
+  <meta name="description" content="Gelato Lab crafts small-batch artisan gelato from whole botanicals, single-origin chocolate, and seasonal fruit. Explore all five signature flavours and order pints or tasting boxes.">
+  <meta property="og:title" content="Gelato Lab — Small-Batch Artisan Gelato">
+  <meta property="og:description" content="Five rotating small-batch artisan gelato flavours. Explore the carousel, build a tasting box, and order online.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%239C8FD0'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23FAF6F0' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2334284A'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
@@ -15,28 +20,51 @@
       --ink: #34284A;
       --copy-top: 456;
       --title-top: 614;
+      --cream: #FAF6F0;
+      --cream-soft: #F3ECE2;
+      --plum: #2A1F3D;
+      --plum-deep: #1E152D;
+      --muted: #65597A;
+      --border-soft: rgba(52, 40, 74, 0.14);
+      --radius-lg: 22px;
+      --radius-md: 14px;
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
+      overflow-x: hidden;
+      background: var(--cream);
+      color: var(--ink);
       font-family: "Archivo", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    .hero {
-      position: fixed;
-      inset: 0;
+    body.modal-open {
       overflow: hidden;
+    }
+
+    /* =====================================================================
+       1. HERO: MARBLE LAZY-SUSAN CAROUSEL (preserved layout & motion)
+       ===================================================================== */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      min-height: 520px;
+      overflow: hidden;
+      background: var(--bg);
       opacity: 0;
       transition: opacity .6s ease;
     }
@@ -46,6 +74,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
       .hero {
         transition: none;
       }
@@ -235,12 +266,16 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: background .25s ease, color .25s ease;
+      transition: background .25s ease, color .25s ease, transform .15s ease;
     }
 
     .buy:hover {
       background: var(--ink);
       color: var(--bg);
+    }
+
+    .buy:active {
+      transform: scale(0.98);
     }
 
     .buy:focus-visible {
@@ -257,6 +292,56 @@
       font-size: max(9px, calc(13 * var(--u)));
     }
 
+    body.portrait .buy:active {
+      transform: translateX(-50%) scale(0.98);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      left: 50%;
+      bottom: calc(22 * var(--u));
+      transform: translateX(-50%);
+      z-index: 12;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+      border-radius: 999px;
+      background: color-mix(in srgb, #ffffff 22%, transparent);
+      backdrop-filter: blur(6px);
+      color: var(--ink);
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: max(10px, calc(11 * var(--u)));
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .scroll-cue:hover {
+      background: color-mix(in srgb, #ffffff 40%, transparent);
+      transform: translateX(-50%) translateY(2px);
+    }
+
+    .scroll-cue:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    body.portrait .scroll-cue {
+      bottom: calc(14 * var(--u));
+      padding: 6px 12px;
+      font-size: 10px;
+    }
+
+    @media (max-height: 480px) and (orientation: landscape) {
+      .scroll-cue {
+        display: none;
+      }
+    }
+
     .vignette {
       position: absolute;
       inset: 0;
@@ -265,30 +350,50 @@
       background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(20,10,40,.22) 100%);
     }
 
+    /* Fixed top-corner navigation buttons */
     .nav-btn {
-      position: absolute;
+      position: fixed;
       top: calc(26 * var(--u));
       width: calc(60 * var(--u));
       height: calc(60 * var(--u));
+      min-width: 44px;
+      min-height: 44px;
       padding: 0;
       border: calc(1.5 * var(--u)) solid color-mix(in srgb, #fff 55%, transparent);
       border-radius: calc(14 * var(--u));
       background: transparent;
       color: #fff;
-      z-index: 20;
+      z-index: 40;
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: background .25s ease;
+      transition: background .25s ease, color .25s ease, border-color .25s ease, box-shadow .25s ease;
     }
 
     .nav-btn:hover {
       background: rgba(255,255,255,.14);
     }
 
+    .nav-btn.scrolled {
+      background: rgba(250, 246, 240, 0.92);
+      border-color: rgba(52, 40, 74, 0.24);
+      color: #34284A;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(25, 12, 45, 0.12);
+    }
+
+    .nav-btn.scrolled:hover {
+      background: #ffffff;
+      border-color: #34284A;
+    }
+
     .nav-btn:focus-visible {
       outline: 2px solid #fff;
       outline-offset: 3px;
+    }
+
+    .nav-btn.scrolled:focus-visible {
+      outline-color: #34284A;
     }
 
     .nav-menu {
@@ -302,8 +407,33 @@
     .nav-btn svg {
       width: calc(24 * var(--u));
       height: calc(24 * var(--u));
+      min-width: 20px;
+      min-height: 20px;
       fill: none;
       stroke: currentColor;
+      display: block;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #34284A;
+      color: #FAF6F0;
+      border: 2px solid #FAF6F0;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 18px;
+      text-align: center;
+      letter-spacing: 0;
+      display: none;
+    }
+
+    .cart-badge.visible {
       display: block;
     }
 
@@ -326,9 +456,1167 @@
     body.portrait .nav-cart {
       right: calc(18 * var(--u));
     }
+
+    /* =====================================================================
+       2. WEBSITE CONTENT SECTIONS BELOW HERO
+       ===================================================================== */
+    .container {
+      width: min(1200px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: clamp(64px, 8vw, 108px) 0;
+      position: relative;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .34em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-eyebrow::before {
+      content: "";
+      width: 42px;
+      height: 1.5px;
+      background: currentColor;
+    }
+
+    .section-heading {
+      font-family: "Dela Gothic One", sans-serif;
+      font-weight: 400;
+      font-size: clamp(28px, 4.4vw, 52px);
+      line-height: 1.06;
+      letter-spacing: -.01em;
+      margin: 0 0 16px;
+    }
+
+    .section-sub {
+      font-size: clamp(15px, 1.4vw, 18px);
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0;
+    }
+
+    /* Flavours Catalogue */
+    .flavours-section {
+      background: var(--cream);
+      color: #34284A;
+    }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(52, 40, 74, 0.22);
+      background: transparent;
+      color: #34284A;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: #34284A;
+    }
+
+    .filter-pill.active {
+      background: #34284A;
+      color: #FAF6F0;
+      border-color: #34284A;
+    }
+
+    .flavours-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .flavours-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .flavours-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .flavour-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .flavour-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 40px rgba(38, 25, 60, 0.1);
+    }
+
+    .flavour-card.hidden {
+      display: none;
+    }
+
+    .card-visual {
+      position: relative;
+      height: 250px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .card-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .38;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(30,20,50,0.16)' stroke-width='1.1'/%3E%3C/svg%3E");
+      background-size: 120px 28px;
+      pointer-events: none;
+    }
+
+    .card-visual img {
+      width: 196px;
+      height: 196px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+      filter: drop-shadow(0 14px 18px rgba(25, 12, 45, 0.24));
+      transition: transform .35s ease;
+    }
+
+    .flavour-card:hover .card-visual img {
+      transform: scale(1.05) rotate(6deg);
+    }
+
+    .card-num {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(4px);
+    }
+
+    .card-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-name {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      line-height: 1.25;
+      color: #34284A;
+    }
+
+    .card-price {
+      font-size: 15px;
+      font-weight: 700;
+      color: #34284A;
+      white-space: nowrap;
+    }
+
+    .card-notes {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--cream-soft);
+      color: #4A3B63;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding-top: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border: 2px solid #34284A;
+      border-radius: 10px;
+      background: #34284A;
+      color: #FAF6F0;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #4B3969;
+      border-color: #4B3969;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border: 2px solid rgba(52, 40, 74, 0.25);
+      border-radius: 10px;
+      background: transparent;
+      color: #34284A;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: #34284A;
+      background: rgba(52, 40, 74, 0.05);
+    }
+
+    /* Craft Section */
+    .craft-section {
+      background: var(--plum);
+      color: var(--cream);
+      overflow: hidden;
+    }
+
+    .craft-section .section-sub {
+      color: rgba(250, 246, 240, 0.76);
+    }
+
+    .craft-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 44px;
+    }
+
+    @media (max-width: 900px) {
+      .craft-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .craft-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .craft-index {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      color: #EBD98A;
+    }
+
+    .craft-card h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .craft-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.65;
+      color: rgba(250, 246, 240, 0.78);
+    }
+
+    .craft-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    @media (max-width: 720px) {
+      .craft-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-val {
+      font-family: "Dela Gothic One", sans-serif;
+      font-size: clamp(24px, 3vw, 36px);
+      color: #F5D4BA;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(250, 246, 240, 0.7);
+      margin-top: 6px;
+    }
+
+    /* Tasting Box Builder */
+    .tasting-section {
+      background: var(--cream-soft);
+      color: #34284A;
+    }
+
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      margin-top: 36px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .builder-options {
+      display: grid;
+      gap: 14px;
+    }
+
+    .builder-row {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 18px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    .builder-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      padding: 4px;
+    }
+
+    .builder-thumb img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+    }
+
+    .builder-info h4 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .builder-info p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cream-soft);
+      border-radius: 10px;
+      padding: 4px;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #34284A;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background .15s ease;
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      background: #34284A;
+      color: #FAF6F0;
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .builder-summary {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      position: sticky;
+      top: 96px;
+    }
+
+    .builder-summary h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .builder-summary .sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .slot-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .slot-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(52, 40, 74, 0.22);
+      background: var(--cream);
+      min-height: 54px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .slot-item.filled {
+      border-style: solid;
+      border-color: rgba(52, 40, 74, 0.14);
+      background: #FAF6F0;
+      color: #34284A;
+    }
+
+    .slot-item img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .slot-remove {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .slot-remove:hover {
+      background: rgba(52, 40, 74, 0.08);
+      color: #34284A;
+    }
+
+    .builder-price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 0 18px;
+      border-top: 1px solid var(--border-soft);
+      font-weight: 700;
+    }
+
+    .builder-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    /* Visit & Contact Section */
+    .visit-section {
+      background: var(--cream);
+      color: #34284A;
+    }
+
+    .visit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .visit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .visit-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 3vw, 36px);
+    }
+
+    .info-list {
+      display: grid;
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .info-row {
+      display: grid;
+      gap: 4px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid rgba(52, 40, 74, 0.2);
+      border-radius: 10px;
+      background: var(--cream);
+      color: #34284A;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 14px;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: #34284A;
+      background: #FFFFFF;
+    }
+
+    .form-status {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .form-status.success {
+      display: block;
+      background: #E9F6EE;
+      color: #1D5C38;
+      border: 1px solid #BCE2CA;
+    }
+
+    .form-status.error {
+      display: block;
+      background: #FCEAEA;
+      color: #842323;
+      border: 1px solid #F0C2C2;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--plum-deep);
+      color: rgba(250, 246, 240, 0.8);
+      padding: 40px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .footer-brand {
+      font-family: "Dela Gothic One", sans-serif;
+      font-size: 22px;
+      color: #FAF6F0;
+      letter-spacing: -.01em;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: rgba(250, 246, 240, 0.8);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .footer-links a:hover {
+      color: #FFFFFF;
+    }
+
+    /* =====================================================================
+       3. DRAWERS, QUICK-BUY MODAL & TOAST
+       ===================================================================== */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(24, 15, 38, 0.52);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: min(420px, 100vw);
+      z-index: 70;
+      background: var(--cream);
+      color: #34284A;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(15, 8, 28, 0.28);
+      transition: transform .3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drawer-left {
+      left: 0;
+      transform: translateX(-100%);
+    }
+
+    .drawer-right {
+      right: 0;
+      transform: translateX(100%);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-family: "Dela Gothic One", sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border: 1.5px solid rgba(52, 40, 74, 0.22);
+      border-radius: 10px;
+      background: transparent;
+      color: #34284A;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .close-btn:hover {
+      background: #34284A;
+      color: #FAF6F0;
+      border-color: #34284A;
+    }
+
+    .drawer-body {
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .drawer-nav {
+      display: grid;
+      gap: 8px;
+    }
+
+    .drawer-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      color: #34284A;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+
+    .drawer-link:hover {
+      border-color: #34284A;
+      transform: translateX(4px);
+    }
+
+    .drawer-subhead {
+      margin: 0 0 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .carousel-jump-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .jump-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      color: #34284A;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .jump-btn:hover {
+      border-color: #34284A;
+    }
+
+    .swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    /* Cart items */
+    .cart-items {
+      display: grid;
+      gap: 12px;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+    }
+
+    .cart-item-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .cart-item-thumb img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .cart-item-title {
+      margin: 0 0 3px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .06em;
+    }
+
+    .cart-item-meta {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 40px 16px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px dashed rgba(52, 40, 74, 0.2);
+    }
+
+    .cart-empty p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .drawer-foot {
+      padding: 20px 24px 24px;
+      border-top: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      display: grid;
+      gap: 12px;
+    }
+
+    .subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .checkout-panel {
+      display: none;
+      gap: 14px;
+    }
+
+    .checkout-panel.active {
+      display: grid;
+    }
+
+    .order-confirm {
+      display: none;
+      padding: 24px;
+      border-radius: 16px;
+      background: #E9F6EE;
+      border: 1px solid #BCE2CA;
+      color: #1D5C38;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .order-confirm.active {
+      display: grid;
+    }
+
+    /* Quick-Buy Modal */
+    .modal {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -46%) scale(0.96);
+      width: min(520px, calc(100vw - 28px));
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      z-index: 80;
+      background: var(--cream);
+      color: #34284A;
+      border-radius: 22px;
+      box-shadow: 0 28px 80px rgba(15, 8, 28, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-hero {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+    }
+
+    .modal-hero img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(25, 12, 45, 0.25));
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 22px 24px 24px;
+      display: grid;
+      gap: 18px;
+      background: #FFFFFF;
+    }
+
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .size-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .size-btn {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(52, 40, 74, 0.2);
+      background: var(--cream);
+      color: #34284A;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .size-btn.active {
+      background: #34284A;
+      color: #FAF6F0;
+      border-color: #34284A;
+    }
+
+    .flavour-mini-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .flavour-mini-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(52, 40, 74, 0.18);
+      background: transparent;
+      color: #34284A;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      cursor: pointer;
+    }
+
+    .flavour-mini-pill.active {
+      background: #34284A;
+      color: #FAF6F0;
+      border-color: #34284A;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 90;
+      background: #34284A;
+      color: #FAF6F0;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(20, 10, 40, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast button {
+      border: none;
+      background: #EBD98A;
+      color: #2D2F63;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
+  <!-- Fixed corner navigation (styled cleanly over hero and light sections) -->
+  <button class="nav-btn nav-menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuDrawer">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <button class="nav-btn nav-cart" id="cartBtn" type="button" aria-label="Open shopping bag" aria-expanded="false" aria-controls="cartDrawer">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="9.5" cy="19.5" r="1.3" stroke-width="1.7"/>
+      <circle cx="17" cy="19.5" r="1.3" stroke-width="1.7"/>
+    </svg>
+    <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+
+  <!-- 1. FULL-SCREEN MARBLE LAZY-SUSAN HERO -->
   <main class="hero" id="hero" aria-label="Gelato Lab">
     <div class="waves"></div>
     <div class="stage" id="stage">
@@ -337,22 +1625,302 @@
       <h1 class="title" id="title">GELATO LAB</h1>
       <div class="eyebrow">ARTISAN</div>
       <p class="flavour" id="flavour">BERRY /<br>ROSE</p>
-      <button class="buy" type="button">BUY NOW</button>
+      <button class="buy" id="heroBuyBtn" type="button">BUY NOW</button>
     </div>
     <div class="vignette"></div>
-    <button class="nav-btn nav-menu" type="button" aria-label="Open menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 7h16M4 12h16M4 17h16" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <button class="nav-btn nav-cart" type="button" aria-label="Cart">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="9.5" cy="19.5" r="1.3" stroke-width="1.7"/>
-        <circle cx="17" cy="19.5" r="1.3" stroke-width="1.7"/>
-      </svg>
-    </button>
+    <button class="scroll-cue" id="scrollCue" type="button" aria-label="Explore all flavours">Explore Flavours ↓</button>
   </main>
+
+  <!-- 2. SIGNATURE FLAVOURS CATALOGUE -->
+  <section class="section flavours-section" id="flavours" aria-labelledby="flavoursHeading">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <div class="section-eyebrow">Small-Batch Menu</div>
+          <h2 class="section-heading" id="flavoursHeading">Five Signature Flavours</h2>
+          <p class="section-sub">Churned fresh each morning with whole fruit purées, roasted nuts, and botanical infusions. Preview any flavour on the carousel or add pints straight to your bag.</p>
+        </div>
+        <div class="filter-bar" role="tablist" aria-label="Filter flavours">
+          <button class="filter-pill active" type="button" data-filter="all" role="tab" aria-selected="true">All (5)</button>
+          <button class="filter-pill" type="button" data-filter="fruit" role="tab" aria-selected="false">Fruit &amp; Floral</button>
+          <button class="filter-pill" type="button" data-filter="nut" role="tab" aria-selected="false">Nut &amp; Chocolate</button>
+        </div>
+      </div>
+      <div class="flavours-grid" id="flavoursGrid"></div>
+    </div>
+  </section>
+
+  <!-- 3. THE ARTISAN LAB PROCESS -->
+  <section class="section craft-section" id="craft" aria-labelledby="craftHeading">
+    <div class="container">
+      <div class="section-eyebrow">Inside Gelato Lab</div>
+      <h2 class="section-heading" id="craftHeading">Slow-Churned Precision</h2>
+      <p class="section-sub">Every porcelain bowl begins with organic grass-fed milk, low-overrun slow churning, and zero artificial stabilisers—balanced for velvet density and clean flavour release.</p>
+
+      <div class="craft-grid">
+        <article class="craft-card">
+          <span class="craft-index">01 / TEXTURE</span>
+          <h3>Slow-Churned at −11°C</h3>
+          <p>Only 18% overrun—nearly a third the air of commercial ice cream—so every spoonful melts dense, glossy, and aromatic on the palate.</p>
+        </article>
+        <article class="craft-card">
+          <span class="craft-index">02 / SOURCING</span>
+          <h3>Botanical &amp; Single-Origin</h3>
+          <p>Bronte pistachios, Damascus rose petals, Alphonso mangoes, Piedmont hazelnuts, and 72% single-origin cacao roasted in-house.</p>
+        </article>
+        <article class="craft-card">
+          <span class="craft-index">03 / FRESHNESS</span>
+          <h3>Morning Micro-Batches</h3>
+          <p>We churn 12 litres per flavour daily in temperature-controlled pans and pack insulated pints to order for same-day pickup or courier.</p>
+        </article>
+      </div>
+
+      <div class="craft-stats">
+        <div>
+          <div class="stat-val">18%</div>
+          <div class="stat-label">Low Air Overrun</div>
+        </div>
+        <div>
+          <div class="stat-val">5</div>
+          <div class="stat-label">Daily Rotating Bowls</div>
+        </div>
+        <div>
+          <div class="stat-val">100%</div>
+          <div class="stat-label">Natural Botanicals</div>
+        </div>
+        <div>
+          <div class="stat-val">−11°C</div>
+          <div class="stat-label">Serving Temperature</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE TASTING BOX BUILDER -->
+  <section class="section tasting-section" id="tasting" aria-labelledby="tastingHeading">
+    <div class="container">
+      <div class="section-eyebrow">Curated Flight</div>
+      <h2 class="section-heading" id="tastingHeading">Build Your 3-Pint Tasting Box</h2>
+      <p class="section-sub">Mix and match any three 500ml pints in an insulated keepsake box for $39 (save up to $6), packed with dry ice for up to 4 hours of travel.</p>
+
+      <div class="builder-layout">
+        <div class="builder-options" id="builderOptions"></div>
+
+        <aside class="builder-summary" aria-label="Tasting box summary">
+          <h3>Your Tasting Flight</h3>
+          <p class="sub" id="builderCountLabel">Pick 3 pints to complete your box (0 / 3)</p>
+          <div class="slot-list" id="slotList"></div>
+          <div class="builder-price-row">
+            <span>3-Pint Insulated Box</span>
+            <span>$39.00</span>
+          </div>
+          <div class="builder-actions">
+            <button class="btn-primary" id="addBoxBtn" type="button" disabled>Add Tasting Box — $39</button>
+            <button class="btn-outline" id="randomBoxBtn" type="button">Randomize Flight</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. VISIT & CUSTOM ORDER INQUIRY -->
+  <section class="section visit-section" id="visit" aria-labelledby="visitHeading">
+    <div class="container">
+      <div class="visit-grid">
+        <div class="visit-card">
+          <div class="section-eyebrow">Flagship Tasting Room</div>
+          <h2 class="section-heading" id="visitHeading">Visit Gelato Lab</h2>
+          <p class="section-sub">Taste all five porcelain bowls straight from the pozzetti counter or pick up pre-chilled pints at the window.</p>
+          <div class="info-list">
+            <div class="info-row">
+              <span class="info-label">Location</span>
+              <span class="info-value">742 Mercer Row, Artisan Quarter</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Hours</span>
+              <span class="info-value">Tuesday – Sunday · 12:00 PM – 10:30 PM</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Local Courier</span>
+              <span class="info-value">Insulated cold-pack delivery within 10 miles in 45–60 mins</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Concierge</span>
+              <span class="info-value">hello@gelatolab.example · +1 (555) 234-8910</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="visit-card">
+          <div class="section-eyebrow">Events &amp; Tasting Club</div>
+          <h3 class="section-heading" style="font-size: clamp(22px, 2.8vw, 32px);">Custom Batch Inquiry</h3>
+          <p class="section-sub">Planning a dinner party, wedding gelato cart, or weekly tasting drop? Send us a note.</p>
+
+          <form class="form-grid" id="inquiryForm" novalidate>
+            <div class="field">
+              <label for="inqName">Full Name</label>
+              <input id="inqName" name="name" type="text" placeholder="Maya Lin" required>
+            </div>
+            <div class="field">
+              <label for="inqEmail">Email Address</label>
+              <input id="inqEmail" name="email" type="email" placeholder="maya@example.com" required>
+            </div>
+            <div class="field">
+              <label for="inqType">Inquiry Type</label>
+              <select id="inqType" name="type">
+                <option value="Tasting Club Drop">Weekly Tasting Club Drop</option>
+                <option value="Private Event Cart">Private Event Gelato Cart</option>
+                <option value="Same-Day Group Pickup">Same-Day Group Pint Order</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inqMessage">Flavour Notes or Event Details</label>
+              <textarea id="inqMessage" name="message" rows="3" placeholder="Tell us your guest count, preferred flavours, or delivery date..." required></textarea>
+            </div>
+            <button class="btn-primary" type="submit">Send Inquiry</button>
+            <div class="form-status" id="inquiryStatus" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">GELATO LAB</div>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#hero">Carousel</a>
+        <a href="#flavours">Flavours</a>
+        <a href="#craft">Our Craft</a>
+        <a href="#tasting">Tasting Box</a>
+        <a href="#visit">Visit</a>
+      </nav>
+      <div style="font-size: 13px;">Small-batch artisan gelato · Crafted daily</div>
+    </div>
+  </footer>
+
+  <!-- BACKDROP -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- MENU DRAWER -->
+  <aside class="drawer drawer-left" id="menuDrawer" role="dialog" aria-modal="true" aria-labelledby="menuDrawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="menuDrawerTitle">GELATO LAB</h2>
+      <button class="close-btn" id="closeMenuBtn" type="button" aria-label="Close menu">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="drawer-subhead">Explore</div>
+        <nav class="drawer-nav" aria-label="Main navigation">
+          <a class="drawer-link" href="#hero" data-nav-link><span>01 · Hero Carousel</span><span>↗</span></a>
+          <a class="drawer-link" href="#flavours" data-nav-link><span>02 · Five Flavours</span><span>→</span></a>
+          <a class="drawer-link" href="#craft" data-nav-link><span>03 · Artisan Lab</span><span>→</span></a>
+          <a class="drawer-link" href="#tasting" data-nav-link><span>04 · Tasting Box</span><span>→</span></a>
+          <a class="drawer-link" href="#visit" data-nav-link><span>05 · Visit &amp; Inquiry</span><span>→</span></a>
+        </nav>
+      </div>
+
+      <div>
+        <div class="drawer-subhead">Carousel Control</div>
+        <div class="carousel-jump-list" id="menuFlavourList"></div>
+        <button class="btn-outline" id="togglePauseBtn" type="button" style="width: 100%; margin-top: 12px;">Pause Auto-Rotate</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CART DRAWER -->
+  <aside class="drawer drawer-right" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true">
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="cartDrawerTitle">YOUR BAG</h2>
+      <button class="close-btn" id="closeCartBtn" type="button" aria-label="Close shopping bag">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="cart-items" id="cartItems"></div>
+
+      <form class="checkout-panel" id="checkoutForm" novalidate>
+        <div class="drawer-subhead" style="margin-bottom: 0;">Order Details</div>
+        <div class="field">
+          <label for="coMethod">Fulfillment</label>
+          <select id="coMethod" name="method">
+            <option value="Boutique Pickup (Ready in 20 mins)">Boutique Pickup (Ready in 20 mins)</option>
+            <option value="Insulated Local Courier (+$5)">Insulated Local Courier (+$5)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="coName">Your Name</label>
+          <input id="coName" type="text" placeholder="Alex Rivera" required>
+        </div>
+        <div class="field">
+          <label for="coEmail">Email for Receipt</label>
+          <input id="coEmail" type="email" placeholder="alex@example.com" required>
+        </div>
+        <div class="field" id="coAddressField" style="display: none;">
+          <label for="coAddress">Delivery Address</label>
+          <input id="coAddress" type="text" placeholder="128 Linden Ave, Apt 4B">
+        </div>
+        <div class="form-status" id="checkoutStatus" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="order-confirm" id="orderConfirm" role="status" aria-live="polite">
+        <strong style="font-size: 16px;">Order Confirmed</strong>
+        <span id="orderConfirmText" style="font-size: 13px;"></span>
+        <button class="btn-primary" id="newOrderBtn" type="button" style="margin-top: 6px;">Continue Exploring</button>
+      </div>
+    </div>
+
+    <div class="drawer-foot" id="cartFooter">
+      <div class="subtotal-row" id="cartDeliveryRow" style="display: none; font-size: 13px; color: var(--muted); font-weight: 600;">
+        <span>Insulated Courier</span>
+        <span>$5.00</span>
+      </div>
+      <div class="subtotal-row">
+        <span id="cartTotalLabel">Subtotal</span>
+        <span id="cartSubtotal">$0.00</span>
+      </div>
+      <button class="btn-primary" id="checkoutToggleBtn" type="button">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- QUICK-BUY MODAL -->
+  <div class="modal" id="buyModal" role="dialog" aria-modal="true" aria-labelledby="buyModalTitle" aria-hidden="true">
+    <div class="modal-hero" id="buyModalHero">
+      <img id="buyModalImg" src="" alt="">
+      <div>
+        <div class="drawer-subhead" style="margin-bottom: 4px; color: inherit; opacity: 0.78;">Order Fresh Batch</div>
+        <h2 class="drawer-title" id="buyModalTitle">BERRY / ROSE</h2>
+        <p id="buyModalNotes" style="margin: 6px 0 0; font-size: 13px; line-height: 1.45;"></p>
+      </div>
+      <button class="close-btn" id="closeBuyBtn" type="button" aria-label="Close order modal" style="position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.65);">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="drawer-subhead">Select Flavour</div>
+        <div class="flavour-mini-pills" id="modalFlavourPills"></div>
+      </div>
+      <div>
+        <div class="drawer-subhead">Format</div>
+        <div class="size-grid" id="modalSizeGrid"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;">Quantity</span>
+        <div class="qty-stepper">
+          <button class="qty-btn" id="modalQtyMinus" type="button" aria-label="Decrease quantity">−</button>
+          <span class="qty-val" id="modalQtyVal">1</span>
+          <button class="qty-btn" id="modalQtyPlus" type="button" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn-outline" id="modalAddBtn" type="button">Add to Bag</button>
+        <button class="btn-primary" id="modalCheckoutBtn" type="button">Buy Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText">Added to bag</span>
+    <button id="toastViewBag" type="button">View Bag</button>
+  </div>
 
   <script>
     (() => {
@@ -371,12 +1939,73 @@
         'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261123_062812_b00d1221-9fcc-425e-9c6e-a51ed94ea059.png&w=1400&q=90',
       ];
 
+      // Core preserved FLAVOURS order, hex palette, and rich catalogue data
       const FLAVOURS = [
-        { name: 'BERRY /<br>ROSE',         bg: '#9C8FD0', ink: '#34284A' },
-        { name: 'PISTACHIO /<br>CREAM',    bg: '#E8A0B4', ink: '#4A1F33' },
-        { name: 'MANGO /<br>PASSION',      bg: '#F5D4BA', ink: '#5A3216' },
-        { name: 'DARK CHOC /<br>HAZELNUT', bg: '#C49A9A', ink: '#3B2222' },
-        { name: 'BLUEBERRY /<br>LAVENDER', bg: '#EBD98A', ink: '#2D2F63' },
+        {
+          id: 'berry-rose',
+          name: 'BERRY /<br>ROSE',
+          label: 'BERRY / ROSE',
+          bg: '#9C8FD0',
+          ink: '#34284A',
+          category: 'fruit',
+          notes: 'Raspberry pink with freeze-dried berries, dusty rose petals, and tart blackcurrant topped with fresh blueberries.',
+          tags: ['Fruit & Floral', 'Nut-Free'],
+          pricePint: 14,
+          priceTub: 24,
+          priceScoop: 6,
+        },
+        {
+          id: 'pistachio-cream',
+          name: 'PISTACHIO /<br>CREAM',
+          label: 'PISTACHIO / CREAM',
+          bg: '#E8A0B4',
+          ink: '#4A1F33',
+          category: 'nut',
+          notes: 'Roasted Bronte pistachio folded beside Madagascar vanilla bean gelato and delicate white chocolate shavings.',
+          tags: ['Nutty', 'House Classic'],
+          pricePint: 15,
+          priceTub: 26,
+          priceScoop: 6.5,
+        },
+        {
+          id: 'mango-passion',
+          name: 'MANGO /<br>PASSION',
+          label: 'MANGO / PASSION',
+          bg: '#F5D4BA',
+          ink: '#5A3216',
+          category: 'fruit',
+          notes: 'Sun-ripened Alphonso mango cubes, silky white peach slices, and bright passion fruit pulp with crisp seeds.',
+          tags: ['Fruit & Floral', 'Sorbetto Blend'],
+          pricePint: 14,
+          priceTub: 24,
+          priceScoop: 6,
+        },
+        {
+          id: 'dark-choc-hazelnut',
+          name: 'DARK CHOC /<br>HAZELNUT',
+          label: 'DARK CHOC / HAZELNUT',
+          bg: '#C49A9A',
+          ink: '#3B2222',
+          category: 'nut',
+          notes: '72% dark chocolate shavings paired with roasted Piedmont hazelnut praline and whole-bean espresso cream.',
+          tags: ['Single-Origin', 'Nutty'],
+          pricePint: 15,
+          priceTub: 26,
+          priceScoop: 6.5,
+        },
+        {
+          id: 'blueberry-lavender',
+          name: 'BLUEBERRY /<br>LAVENDER',
+          label: 'BLUEBERRY / LAVENDER',
+          bg: '#EBD98A',
+          ink: '#2D2F63',
+          category: 'fruit',
+          notes: 'Wild blueberry compote swirled with culinary Provence lavender buds and silky pale lilac sweet cream.',
+          tags: ['Fruit & Floral', 'Nut-Free'],
+          pricePint: 14,
+          priceTub: 24,
+          priceScoop: 6,
+        },
       ];
 
       const PROP_BOXES = {
@@ -396,6 +2025,11 @@
       const ringShadowEl = document.getElementById('ringShadow');
       const titleEl = document.getElementById('title');
       const flavourEl = document.getElementById('flavour');
+      const menuBtn = document.getElementById('menuBtn');
+      const cartBtn = document.getElementById('cartBtn');
+      const cartBadge = document.getElementById('cartBadge');
+      const heroBuyBtn = document.getElementById('heroBuyBtn');
+      const scrollCue = document.getElementById('scrollCue');
 
       const parsedFlavours = FLAVOURS.map((f) => ({
         name: f.name,
@@ -417,9 +2051,12 @@
       let metrics = null;
       let currentP = 0;
       let shownFlavourIdx = 0;
+      let userPaused = false;
+      let modalOpenCount = 0;
 
       const bowls = [];
       const props = {};
+      const bowlCorsFallback = new Set();
 
       function hexToRgb(hex) {
         const clean = hex.replace('#', '');
@@ -473,9 +2110,24 @@
         return new Promise((resolve) => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(img);
+          let settled = false;
+          const finish = () => {
+            if (!settled) {
+              settled = true;
+              resolve(img);
+            }
+          };
+          img.onload = finish;
+          img.onerror = () => {
+            // Fallback without CORS attribute if opened on restrictive file:// origin
+            bowlCorsFallback.add(src);
+            const fallback = new Image();
+            fallback.onload = finish;
+            fallback.onerror = finish;
+            fallback.src = src;
+          };
           img.src = src;
+          setTimeout(finish, 5000);
         });
       }
 
@@ -486,7 +2138,9 @@
 
           const img = document.createElement('img');
           img.className = 'coupe';
-          img.crossOrigin = 'anonymous';
+          if (!bowlCorsFallback.has(BOWL_URLS[i])) {
+            img.crossOrigin = 'anonymous';
+          }
           img.alt = '';
           img.draggable = false;
           img.src = BOWL_URLS[i];
@@ -508,8 +2162,8 @@
       }
 
       function layout() {
-        const W = window.innerWidth;
-        const H = window.innerHeight;
+        const W = hero.clientWidth || window.innerWidth;
+        const H = hero.clientHeight || window.innerHeight;
         isPortrait = W / H < 0.9;
 
         document.body.classList.toggle('portrait', isPortrait);
@@ -549,7 +2203,6 @@
         const cy = bowlY - R;
         const D = (2 * R) / BAND;
 
-        // Ring & ring shadow geometry
         const k = D / (2 * 462.5);
         const ri = (D / 2) * (354 / 462.5) * u;
         const ro = (D / 2) * u;
@@ -563,7 +2216,6 @@
         ringEl.style.maskImage = maskGrad;
         ringEl.style.webkitMaskImage = maskGrad;
 
-        // Extend shadow box slightly beyond ro so the outer fade (ro + 14u) never hard-clips
         const shadowPad = 16;
         const shadowD = D + shadowPad * 2;
         ringShadowEl.style.width = `${shadowD * u}px`;
@@ -573,7 +2225,6 @@
         ringShadowEl.style.transform =
           `translate(${(cx - shadowD / 2) * u}px, ${(cy - shadowD / 2 + 10) * u}px)`;
 
-        // Bowl & bowl shadow static sizes
         const coupeSize = big / COUPE_FILL;
         const shadowSize = 1.12 * big;
         for (const b of bowls) {
@@ -583,7 +2234,6 @@
           b.shadow.style.height = `${shadowSize * u}px`;
         }
 
-        // Fit title to exact target design width
         const targetTitleW = (isPortrait ? 350 : 1062) * u;
         titleEl.style.fontSize = '100px';
         const measured = titleEl.getBoundingClientRect().width;
@@ -591,7 +2241,6 @@
           titleEl.style.fontSize = `${(100 * targetTitleW) / measured}px`;
         }
 
-        // Props placement
         const propPlacements = isPortrait
           ? {
               cone:   [-50, bowlY + 150, 104, -14],
@@ -632,13 +2281,12 @@
         const { R, big, small, cx, cy, D, coupeSize, shadowSize } = metrics;
         const smallRatio = small / big;
 
-        const idx = Math.floor(p) % parsedFlavours.length;
+        const idx = ((Math.floor(p) % parsedFlavours.length) + parsedFlavours.length) % parsedFlavours.length;
         const nextIdx = (idx + 1) % parsedFlavours.length;
         const t = p - Math.floor(p);
 
         const bg = lerpRgb(parsedFlavours[idx].bg, parsedFlavours[nextIdx].bg, t);
         const ink = lerpRgb(parsedFlavours[idx].ink, parsedFlavours[nextIdx].ink, t);
-        document.body.style.background = bg;
         root.style.setProperty('--bg', bg);
         root.style.setProperty('--ink', ink);
 
@@ -687,6 +2335,13 @@
       let phaseStart = null;
       let lastNow = null;
 
+      function jumpToFlavour(index) {
+        step = ((index % FLAVOURS.length) + FLAVOURS.length) % FLAVOURS.length;
+        phaseStart = performance.now();
+        lastNow = phaseStart;
+        render(step);
+      }
+
       function tick(now) {
         if (phaseStart === null) {
           phaseStart = now;
@@ -694,8 +2349,11 @@
         }
         const gap = now - lastNow;
         lastNow = now;
-        if (gap > 250) {
+
+        if (gap > 250 || userPaused || modalOpenCount > 0) {
           phaseStart += gap;
+          requestAnimationFrame(tick);
+          return;
         }
 
         const hold = reducedMotion ? 3000 : 1400;
@@ -714,6 +2372,736 @@
         requestAnimationFrame(tick);
       }
 
+      // =====================================================================
+      // 2. WEBSITE INTERACTIVITY (CATALOGUE, TASTING BOX, CART, MODALS)
+      // =====================================================================
+      const STORAGE_KEY = 'gelato_lab_cart_v1';
+      let cart = loadCart();
+      let tastingSlots = []; // array of flavour indices (max 3)
+      let modalFlavourIdx = 0;
+      let modalSize = 'pint';
+      let modalQty = 1;
+      let checkoutOpen = false;
+      let toastTimer = null;
+
+      const backdrop = document.getElementById('backdrop');
+      const menuDrawer = document.getElementById('menuDrawer');
+      const cartDrawer = document.getElementById('cartDrawer');
+      const buyModal = document.getElementById('buyModal');
+      const toastEl = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+
+      function loadCart() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveCart() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+        } catch {
+          // Ignore storage quota errors in private mode
+        }
+      }
+
+      function formatMoney(n) {
+        return `$${n.toFixed(2)}`;
+      }
+
+      function showToast(message) {
+        toastText.textContent = message;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('visible');
+        }, 3200);
+      }
+
+      function closeAllOverlays() {
+        menuDrawer.classList.remove('open');
+        menuDrawer.setAttribute('aria-hidden', 'true');
+        menuBtn.setAttribute('aria-expanded', 'false');
+
+        cartDrawer.classList.remove('open');
+        cartDrawer.setAttribute('aria-hidden', 'true');
+        cartBtn.setAttribute('aria-expanded', 'false');
+
+        buyModal.classList.remove('open');
+        buyModal.setAttribute('aria-hidden', 'true');
+
+        backdrop.classList.remove('open');
+        document.body.classList.remove('modal-open');
+        modalOpenCount = 0;
+      }
+
+      function openOverlay(el, triggerBtn) {
+        closeAllOverlays();
+        el.classList.add('open');
+        el.setAttribute('aria-hidden', 'false');
+        if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
+        backdrop.classList.add('open');
+        document.body.classList.add('modal-open');
+        modalOpenCount = 1;
+      }
+
+      function addToCart(item) {
+        const existing = cart.find((c) => c.key === item.key);
+        if (existing) {
+          existing.qty += item.qty;
+        } else {
+          cart.push({ ...item });
+        }
+        saveCart();
+        renderCart();
+        showToast(`${item.title} added to bag`);
+      }
+
+      function renderFlavoursCatalogue() {
+        const grid = document.getElementById('flavoursGrid');
+        grid.innerHTML = '';
+
+        FLAVOURS.forEach((f, idx) => {
+          const card = document.createElement('article');
+          card.className = 'flavour-card';
+          card.dataset.category = f.category;
+
+          const visual = document.createElement('div');
+          visual.className = 'card-visual';
+          visual.style.background = f.bg;
+          visual.style.color = f.ink;
+
+          const num = document.createElement('span');
+          num.className = 'card-num';
+          num.textContent = `0${idx + 1}`;
+
+          const img = document.createElement('img');
+          img.src = BOWL_URLS[idx];
+          img.alt = `${f.label} gelato bowl`;
+          img.loading = 'lazy';
+
+          visual.appendChild(num);
+          visual.appendChild(img);
+
+          const body = document.createElement('div');
+          body.className = 'card-body';
+
+          const titleRow = document.createElement('div');
+          titleRow.className = 'card-title-row';
+
+          const h3 = document.createElement('h3');
+          h3.className = 'card-name';
+          h3.textContent = f.label;
+
+          const price = document.createElement('span');
+          price.className = 'card-price';
+          price.textContent = `$${f.pricePint} / pint`;
+
+          titleRow.appendChild(h3);
+          titleRow.appendChild(price);
+
+          const notes = document.createElement('p');
+          notes.className = 'card-notes';
+          notes.textContent = f.notes;
+
+          const tags = document.createElement('div');
+          tags.className = 'card-tags';
+          f.tags.forEach((t) => {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = t;
+            tags.appendChild(span);
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          const addBtn = document.createElement('button');
+          addBtn.className = 'btn-primary';
+          addBtn.type = 'button';
+          addBtn.textContent = `Add Pint — $${f.pricePint}`;
+          addBtn.addEventListener('click', () => {
+            addToCart({
+              key: `${f.id}-pint`,
+              flavourIdx: idx,
+              title: f.label,
+              meta: '500ml Pint',
+              price: f.pricePint,
+              qty: 1,
+            });
+          });
+
+          const previewBtn = document.createElement('button');
+          previewBtn.className = 'btn-outline';
+          previewBtn.type = 'button';
+          previewBtn.textContent = 'Preview';
+          previewBtn.setAttribute('aria-label', `Preview ${f.label} on hero carousel`);
+          previewBtn.addEventListener('click', () => {
+            jumpToFlavour(idx);
+            hero.scrollIntoView({ behavior: 'smooth' });
+          });
+
+          actions.appendChild(addBtn);
+          actions.appendChild(previewBtn);
+
+          body.appendChild(titleRow);
+          body.appendChild(notes);
+          body.appendChild(tags);
+          body.appendChild(actions);
+
+          card.appendChild(visual);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+
+        // Filter pills
+        const filterPills = document.querySelectorAll('.filter-pill');
+        filterPills.forEach((pill) => {
+          pill.addEventListener('click', () => {
+            const filter = pill.dataset.filter;
+            filterPills.forEach((p) => {
+              const active = p === pill;
+              p.classList.toggle('active', active);
+              p.setAttribute('aria-selected', String(active));
+            });
+            grid.querySelectorAll('.flavour-card').forEach((card) => {
+              const show = filter === 'all' || card.dataset.category === filter;
+              card.classList.toggle('hidden', !show);
+            });
+          });
+        });
+      }
+
+      function renderTastingBuilder() {
+        const optionsEl = document.getElementById('builderOptions');
+        const slotListEl = document.getElementById('slotList');
+        const countLabel = document.getElementById('builderCountLabel');
+        const addBoxBtn = document.getElementById('addBoxBtn');
+
+        optionsEl.innerHTML = '';
+        FLAVOURS.forEach((f, idx) => {
+          const count = tastingSlots.filter((s) => s === idx).length;
+          const row = document.createElement('div');
+          row.className = 'builder-row';
+
+          const thumb = document.createElement('div');
+          thumb.className = 'builder-thumb';
+          thumb.style.background = f.bg;
+          const img = document.createElement('img');
+          img.src = BOWL_URLS[idx];
+          img.alt = '';
+          thumb.appendChild(img);
+
+          const info = document.createElement('div');
+          info.className = 'builder-info';
+          const h4 = document.createElement('h4');
+          h4.textContent = f.label;
+          const p = document.createElement('p');
+          p.textContent = f.tags.join(' · ');
+          info.appendChild(h4);
+          info.appendChild(p);
+
+          const stepper = document.createElement('div');
+          stepper.className = 'qty-stepper';
+
+          const minus = document.createElement('button');
+          minus.className = 'qty-btn';
+          minus.type = 'button';
+          minus.textContent = '−';
+          minus.disabled = count === 0;
+          minus.setAttribute('aria-label', `Remove one ${f.label} pint`);
+          minus.addEventListener('click', () => {
+            const pos = tastingSlots.lastIndexOf(idx);
+            if (pos !== -1) {
+              tastingSlots.splice(pos, 1);
+              renderTastingBuilder();
+            }
+          });
+
+          const val = document.createElement('span');
+          val.className = 'qty-val';
+          val.textContent = String(count);
+
+          const plus = document.createElement('button');
+          plus.className = 'qty-btn';
+          plus.type = 'button';
+          plus.textContent = '+';
+          plus.disabled = tastingSlots.length >= 3;
+          plus.setAttribute('aria-label', `Add one ${f.label} pint`);
+          plus.addEventListener('click', () => {
+            if (tastingSlots.length < 3) {
+              tastingSlots.push(idx);
+              renderTastingBuilder();
+            }
+          });
+
+          stepper.appendChild(minus);
+          stepper.appendChild(val);
+          stepper.appendChild(plus);
+
+          row.appendChild(thumb);
+          row.appendChild(info);
+          row.appendChild(stepper);
+          optionsEl.appendChild(row);
+        });
+
+        slotListEl.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const slot = document.createElement('div');
+          if (i < tastingSlots.length) {
+            const fIdx = tastingSlots[i];
+            const f = FLAVOURS[fIdx];
+            slot.className = 'slot-item filled';
+            const img = document.createElement('img');
+            img.src = BOWL_URLS[fIdx];
+            img.alt = '';
+            const span = document.createElement('span');
+            span.textContent = f.label;
+            const rm = document.createElement('button');
+            rm.className = 'slot-remove';
+            rm.type = 'button';
+            rm.innerHTML = '&times;';
+            rm.setAttribute('aria-label', `Remove ${f.label} from slot ${i + 1}`);
+            rm.addEventListener('click', () => {
+              tastingSlots.splice(i, 1);
+              renderTastingBuilder();
+            });
+            slot.appendChild(img);
+            slot.appendChild(span);
+            slot.appendChild(rm);
+          } else {
+            slot.className = 'slot-item';
+            slot.textContent = `Slot 0${i + 1} — Select a pint`;
+          }
+          slotListEl.appendChild(slot);
+        }
+
+        countLabel.textContent = `Pick 3 pints to complete your box (${tastingSlots.length} / 3)`;
+        addBoxBtn.disabled = tastingSlots.length !== 3;
+      }
+
+      document.getElementById('randomBoxBtn').addEventListener('click', () => {
+        const pool = [0, 1, 2, 3, 4].sort(() => Math.random() - 0.5);
+        tastingSlots = pool.slice(0, 3);
+        renderTastingBuilder();
+      });
+
+      document.getElementById('addBoxBtn').addEventListener('click', () => {
+        if (tastingSlots.length !== 3) return;
+        const names = tastingSlots.map((i) => FLAVOURS[i].label).join(' + ');
+        const key = `box-${tastingSlots.slice().sort().join('-')}`;
+        addToCart({
+          key,
+          flavourIdx: tastingSlots[0],
+          title: '3-Pint Tasting Box',
+          meta: names,
+          price: 39,
+          qty: 1,
+        });
+        tastingSlots = [];
+        renderTastingBuilder();
+      });
+
+      function renderMenuFlavours() {
+        const list = document.getElementById('menuFlavourList');
+        list.innerHTML = '';
+        FLAVOURS.forEach((f, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'jump-btn';
+          btn.type = 'button';
+
+          const dot = document.createElement('span');
+          dot.className = 'swatch-dot';
+          dot.style.background = f.bg;
+
+          const label = document.createElement('span');
+          label.textContent = f.label;
+
+          btn.appendChild(dot);
+          btn.appendChild(label);
+          btn.addEventListener('click', () => {
+            jumpToFlavour(idx);
+            closeAllOverlays();
+            hero.scrollIntoView({ behavior: 'smooth' });
+          });
+          list.appendChild(btn);
+        });
+      }
+
+      function renderCart(showConfirmation = false) {
+        const itemsEl = document.getElementById('cartItems');
+        const subtotalEl = document.getElementById('cartSubtotal');
+        const totalLabelEl = document.getElementById('cartTotalLabel');
+        const deliveryRowEl = document.getElementById('cartDeliveryRow');
+        const footerEl = document.getElementById('cartFooter');
+        const checkoutForm = document.getElementById('checkoutForm');
+        const checkoutToggleBtn = document.getElementById('checkoutToggleBtn');
+        const orderConfirm = document.getElementById('orderConfirm');
+
+        const isDelivery = checkoutOpen && coMethod.value.includes('Courier');
+        const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+        const grandTotal = subtotal + (isDelivery ? 5 : 0);
+
+        cartBadge.textContent = String(totalQty);
+        cartBadge.classList.toggle('visible', totalQty > 0);
+        deliveryRowEl.style.display = isDelivery ? 'flex' : 'none';
+        totalLabelEl.textContent = isDelivery ? 'Total' : 'Subtotal';
+        subtotalEl.textContent = formatMoney(grandTotal);
+
+        itemsEl.innerHTML = '';
+        orderConfirm.classList.toggle('active', showConfirmation);
+
+        if (cart.length === 0) {
+          checkoutOpen = false;
+          checkoutForm.classList.remove('active');
+          footerEl.style.display = 'none';
+
+          if (!showConfirmation) {
+            const empty = document.createElement('div');
+            empty.className = 'cart-empty';
+            empty.innerHTML = '<p>Your gelato bag is empty. Add a pint or build a 3-pint tasting flight.</p>';
+            const cta = document.createElement('button');
+            cta.className = 'btn-primary';
+            cta.type = 'button';
+            cta.textContent = 'Explore Flavours';
+            cta.addEventListener('click', () => {
+              closeAllOverlays();
+              document.getElementById('flavours').scrollIntoView({ behavior: 'smooth' });
+            });
+            empty.appendChild(cta);
+            itemsEl.appendChild(empty);
+          }
+          return;
+        }
+
+        footerEl.style.display = 'grid';
+        checkoutForm.classList.toggle('active', checkoutOpen);
+        checkoutToggleBtn.textContent = checkoutOpen ? 'Place Order' : 'Proceed to Checkout';
+
+        cart.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'cart-item';
+
+          const thumb = document.createElement('div');
+          thumb.className = 'cart-item-thumb';
+          thumb.style.background = FLAVOURS[item.flavourIdx].bg;
+          const img = document.createElement('img');
+          img.src = BOWL_URLS[item.flavourIdx];
+          img.alt = '';
+          thumb.appendChild(img);
+
+          const info = document.createElement('div');
+          const title = document.createElement('h4');
+          title.className = 'cart-item-title';
+          title.textContent = item.title;
+
+          const meta = document.createElement('p');
+          meta.className = 'cart-item-meta';
+          meta.textContent = `${item.meta} · ${formatMoney(item.price)}`;
+
+          const stepper = document.createElement('div');
+          stepper.className = 'qty-stepper';
+
+          const minus = document.createElement('button');
+          minus.className = 'qty-btn';
+          minus.type = 'button';
+          minus.textContent = '−';
+          minus.setAttribute('aria-label', `Decrease quantity of ${item.title}`);
+          minus.addEventListener('click', () => {
+            if (item.qty > 1) {
+              item.qty -= 1;
+            } else {
+              cart.splice(idx, 1);
+            }
+            saveCart();
+            renderCart();
+          });
+
+          const qv = document.createElement('span');
+          qv.className = 'qty-val';
+          qv.textContent = String(item.qty);
+
+          const plus = document.createElement('button');
+          plus.className = 'qty-btn';
+          plus.type = 'button';
+          plus.textContent = '+';
+          plus.setAttribute('aria-label', `Increase quantity of ${item.title}`);
+          plus.addEventListener('click', () => {
+            item.qty += 1;
+            saveCart();
+            renderCart();
+          });
+
+          stepper.appendChild(minus);
+          stepper.appendChild(qv);
+          stepper.appendChild(plus);
+
+          info.appendChild(title);
+          info.appendChild(meta);
+          info.appendChild(stepper);
+
+          const right = document.createElement('div');
+          right.style.textAlign = 'right';
+          const linePrice = document.createElement('div');
+          linePrice.style.fontWeight = '700';
+          linePrice.style.fontSize = '14px';
+          linePrice.textContent = formatMoney(item.price * item.qty);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'slot-remove';
+          removeBtn.type = 'button';
+          removeBtn.textContent = 'Remove';
+          removeBtn.style.fontSize = '11px';
+          removeBtn.style.marginTop = '6px';
+          removeBtn.addEventListener('click', () => {
+            cart.splice(idx, 1);
+            saveCart();
+            renderCart();
+          });
+
+          right.appendChild(linePrice);
+          right.appendChild(removeBtn);
+
+          row.appendChild(thumb);
+          row.appendChild(info);
+          row.appendChild(right);
+          itemsEl.appendChild(row);
+        });
+      }
+
+      // Quick-Buy Modal
+      function getModalSizes(f) {
+        return [
+          { id: 'scoop', label: 'Single Scoop', price: f.priceScoop, meta: 'Single Scoop Cup' },
+          { id: 'pint', label: '500ml Pint', price: f.pricePint, meta: '500ml Pint' },
+          { id: 'tub', label: '1L Sharing Tub', price: f.priceTub, meta: '1L Sharing Tub' },
+        ];
+      }
+
+      function renderBuyModal() {
+        const f = FLAVOURS[modalFlavourIdx];
+        const modalHero = document.getElementById('buyModalHero');
+        modalHero.style.background = f.bg;
+        modalHero.style.color = f.ink;
+
+        document.getElementById('buyModalImg').src = BOWL_URLS[modalFlavourIdx];
+        document.getElementById('buyModalImg').alt = `${f.label} gelato bowl`;
+        document.getElementById('buyModalTitle').textContent = f.label;
+        document.getElementById('buyModalNotes').textContent = f.notes;
+        document.getElementById('modalQtyVal').textContent = String(modalQty);
+
+        const pillsEl = document.getElementById('modalFlavourPills');
+        pillsEl.innerHTML = '';
+        FLAVOURS.forEach((flav, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `flavour-mini-pill${idx === modalFlavourIdx ? ' active' : ''}`;
+          btn.textContent = flav.label;
+          btn.addEventListener('click', () => {
+            modalFlavourIdx = idx;
+            jumpToFlavour(idx);
+            renderBuyModal();
+          });
+          pillsEl.appendChild(btn);
+        });
+
+        const sizes = getModalSizes(f);
+        const sizeGrid = document.getElementById('modalSizeGrid');
+        sizeGrid.innerHTML = '';
+        sizes.forEach((sz) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `size-btn${sz.id === modalSize ? ' active' : ''}`;
+          btn.innerHTML = `<span>${sz.label}</span><span>${formatMoney(sz.price)}</span>`;
+          btn.addEventListener('click', () => {
+            modalSize = sz.id;
+            renderBuyModal();
+          });
+          sizeGrid.appendChild(btn);
+        });
+      }
+
+      function openBuyModal(flavourIdx) {
+        modalFlavourIdx = flavourIdx;
+        modalSize = 'pint';
+        modalQty = 1;
+        renderBuyModal();
+        openOverlay(buyModal, heroBuyBtn);
+      }
+
+      function addModalSelectionToCart() {
+        const f = FLAVOURS[modalFlavourIdx];
+        const sz = getModalSizes(f).find((s) => s.id === modalSize);
+        addToCart({
+          key: `${f.id}-${sz.id}`,
+          flavourIdx: modalFlavourIdx,
+          title: f.label,
+          meta: sz.meta,
+          price: sz.price,
+          qty: modalQty,
+        });
+      }
+
+      // Wire events
+      heroBuyBtn.addEventListener('click', () => {
+        const activeIdx = ((Math.round(currentP) % FLAVOURS.length) + FLAVOURS.length) % FLAVOURS.length;
+        openBuyModal(activeIdx);
+      });
+
+      scrollCue.addEventListener('click', () => {
+        document.getElementById('flavours').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      menuBtn.addEventListener('click', () => openOverlay(menuDrawer, menuBtn));
+      cartBtn.addEventListener('click', () => {
+        renderCart();
+        openOverlay(cartDrawer, cartBtn);
+      });
+      document.getElementById('toastViewBag').addEventListener('click', () => {
+        toastEl.classList.remove('visible');
+        renderCart();
+        openOverlay(cartDrawer, cartBtn);
+      });
+
+      document.getElementById('closeMenuBtn').addEventListener('click', closeAllOverlays);
+      document.getElementById('closeCartBtn').addEventListener('click', closeAllOverlays);
+      document.getElementById('closeBuyBtn').addEventListener('click', closeAllOverlays);
+      backdrop.addEventListener('click', closeAllOverlays);
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          closeAllOverlays();
+        }
+      });
+
+      document.querySelectorAll('[data-nav-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          closeAllOverlays();
+        });
+      });
+
+      const togglePauseBtn = document.getElementById('togglePauseBtn');
+      togglePauseBtn.addEventListener('click', () => {
+        userPaused = !userPaused;
+        togglePauseBtn.textContent = userPaused ? 'Resume Auto-Rotate' : 'Pause Auto-Rotate';
+      });
+
+      document.getElementById('modalQtyMinus').addEventListener('click', () => {
+        if (modalQty > 1) {
+          modalQty -= 1;
+          document.getElementById('modalQtyVal').textContent = String(modalQty);
+        }
+      });
+      document.getElementById('modalQtyPlus').addEventListener('click', () => {
+        if (modalQty < 10) {
+          modalQty += 1;
+          document.getElementById('modalQtyVal').textContent = String(modalQty);
+        }
+      });
+      document.getElementById('modalAddBtn').addEventListener('click', () => {
+        addModalSelectionToCart();
+        closeAllOverlays();
+      });
+      document.getElementById('modalCheckoutBtn').addEventListener('click', () => {
+        addModalSelectionToCart();
+        checkoutOpen = true;
+        renderCart();
+        openOverlay(cartDrawer, cartBtn);
+      });
+
+      // Checkout logic
+      const coMethod = document.getElementById('coMethod');
+      const coAddressField = document.getElementById('coAddressField');
+      coMethod.addEventListener('change', () => {
+        const isDelivery = coMethod.value.includes('Courier');
+        coAddressField.style.display = isDelivery ? 'grid' : 'none';
+        renderCart();
+      });
+
+      document.getElementById('checkoutToggleBtn').addEventListener('click', () => {
+        const checkoutStatus = document.getElementById('checkoutStatus');
+        checkoutStatus.className = 'form-status';
+        checkoutStatus.textContent = '';
+
+        if (!checkoutOpen) {
+          checkoutOpen = true;
+          renderCart();
+          return;
+        }
+
+        const name = document.getElementById('coName').value.trim();
+        const email = document.getElementById('coEmail').value.trim();
+        const address = document.getElementById('coAddress').value.trim();
+        const isDelivery = coMethod.value.includes('Courier');
+
+        if (!name || !email || !email.includes('@')) {
+          checkoutStatus.className = 'form-status error';
+          checkoutStatus.textContent = 'Please enter your name and a valid email address.';
+          return;
+        }
+        if (isDelivery && !address) {
+          checkoutStatus.className = 'form-status error';
+          checkoutStatus.textContent = 'Please enter a delivery address for local courier.';
+          return;
+        }
+
+        const orderId = `GL-${Math.floor(1000 + Math.random() * 9000)}`;
+        const methodText = coMethod.value;
+        const total = cart.reduce((s, i) => s + i.price * i.qty, 0) + (isDelivery ? 5 : 0);
+        cart = [];
+        saveCart();
+        checkoutOpen = false;
+        document.getElementById('checkoutForm').reset();
+        coAddressField.style.display = 'none';
+        renderCart(true);
+
+        document.getElementById('orderConfirmText').textContent =
+          `Order ${orderId} (${formatMoney(total)}) for ${name} via ${methodText} is queued at Gelato Lab. Confirmation sent to ${email}.`;
+      });
+
+      document.getElementById('newOrderBtn').addEventListener('click', () => {
+        closeAllOverlays();
+      });
+
+      // Custom Batch Inquiry Form
+      document.getElementById('inquiryForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const status = document.getElementById('inquiryStatus');
+        const name = document.getElementById('inqName').value.trim();
+        const email = document.getElementById('inqEmail').value.trim();
+        const type = document.getElementById('inqType').value;
+        const msg = document.getElementById('inqMessage').value.trim();
+
+        if (!name || !email || !email.includes('@') || !msg) {
+          status.className = 'form-status error';
+          status.textContent = 'Please complete your name, a valid email, and inquiry details.';
+          return;
+        }
+
+        status.className = 'form-status success';
+        status.textContent = `Thank you, ${name}. Your "${type}" inquiry has been logged—our pastry team will reply to ${email} within 24 hours.`;
+        ev.target.reset();
+      });
+
+      // Scroll-aware top corner button styling
+      function updateNavScrollState() {
+        const pastHero = window.scrollY > (hero.offsetHeight - 88);
+        menuBtn.classList.toggle('scrolled', pastHero);
+        cartBtn.classList.toggle('scrolled', pastHero);
+      }
+      window.addEventListener('scroll', updateNavScrollState, { passive: true });
+
+      // Init catalogue, builder, menu & cart immediately
+      renderFlavoursCatalogue();
+      renderTastingBuilder();
+      renderMenuFlavours();
+      renderCart();
+
       const assetUrls = [...BOWL_URLS, RING_URL, PROPS_URL];
       Promise.all([
         ...assetUrls.map(loadImage),
@@ -721,6 +3109,7 @@
       ]).then(() => {
         buildElements();
         layout();
+        updateNavScrollState();
         window.addEventListener('resize', layout);
         hero.classList.add('ready');
         requestAnimationFrame(tick);
